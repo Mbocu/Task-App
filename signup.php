@@ -1,7 +1,20 @@
-<?php
-require 'ClassAutoLoad.php';
-$ObjLayouts->header($conf);
-$ObjLayouts->navbar($conf);
-$ObjLayouts->banner($conf);
-$ObjLayouts->form_content($conf, $ObjForms);
-$ObjLayouts->footer($conf);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup Page</title>
+</head>
+<body>
+  <h2>Sign Up</h2>
+  <form>
+    <label for="name">Name:</label><br>
+    <input type="text" id="name" name="name" required><br><br>
+
+    <label for="email">Email:</label><br>
+    <input type="email" id="email" name="email" required><br><br>
+
+    <input type="submit" value="Submit">
+  </form>
+</body>
+</html>

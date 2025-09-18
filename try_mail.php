@@ -2,10 +2,10 @@
 require 'ClassAutoLoad.php';
 
 $mailCnt = [
-    'name_from' => 'BBIT Systems Admin',
-    'mail_from' => 'noreply@bbit.com',
-    'name_to' => 'Mazziq Studios',
-    'mail_to' => 'mazziqstudios@gmail.com',
+    'name_from' => 'Task-App',
+    'mail_from' => 'vivian.mbocu@strathmore.edu',
+    'name_to' => 'Vivian',
+    'mail_to' => 'vmbocu@gmail.com',
     'subject' => 'Welcome to BBIT Enterprise',
     'body' => 'This is a new semester <b>Let\'s get started!</b>'
 ];

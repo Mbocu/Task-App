@@ -1,47 +1,78 @@
 <?php
-//Import PHPMailer classes into the global namespace
-//These must be at the top of your script, not inside a function
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
 
-//Load Composer's autoloader (created by composer, not included with PHPMailer)
-require 'vendor/autoload.php';
+// Composer autoload
+require __DIR__ . '/vendor/autoload.php';
+// Config file
+require __DIR__ . '/conf.php';
 
-//Create an instance; passing `true` enables exceptions
-$mail = new PHPMailer(true);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name  = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
 
-try {
-    //Server settings
-    $mail->SMTPDebug = SMTP::DEBUG_SERVER;                      //Enable verbose debug output
-    $mail->isSMTP();                                            //Send using SMTP
-    $mail->Host       = 'smtp.gmail.com';                     //Set the SMTP server to send through
-    $mail->SMTPAuth   = true;                                   //Enable SMTP authentication
-    $mail->Username   = 'bbitalex@gmail.com';                     //SMTP username
-    $mail->Password   = 'onoz brbe rdec xzwy';                               //SMTP password
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;            //Enable implicit TLS encryption
-    $mail->Port       = 465;                                    //TCP port to connect to; use 587 if you have set `SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS`
+    // Validate input
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        exit("<p style='color:red;'>Please enter a valid name and email.</p>");
+    }
 
-    //Recipients
-    $mail->setFrom('noreply@bbit.com', 'Systems Admin');
-    $mail->addAddress('mazziqstudios@gmail.com', 'Mazziq Studios');     //Add a recipient
-    // $mail->addAddress('ellen@example.com');               //Name is optional
-    // $mail->addReplyTo('info@example.com', 'Information');
-    // $mail->addCC('cc@example.com');
-    // $mail->addBCC('bcc@example.com');
+    $mail = new PHPMailer(true);
 
-    //Attachments
-    // $mail->addAttachment('/var/tmp/file.tar.gz');         //Add attachments
-    // $mail->addAttachment('/tmp/image.jpg', 'new.jpg');    //Optional name
+    try {
+        // Server settings
+        $mail->SMTPDebug = SMTP::DEBUG_OFF;
+        $mail->isSMTP();
+        $mail->Host       = $conf['smtp_host'];
+        $mail->SMTPAuth   = true;
+        $mail->Username   = $conf['smtp_user'];
+        $mail->Password   = $conf['smtp_pass'];
+        $mail->SMTPSecure = $conf['smtp_secure'];
+        $mail->Port       = $conf['smtp_port'];
 
-    //Content
-    $mail->isHTML(true);                                  //Set email format to HTML
-    $mail->Subject = 'Welcome to BBIT Enterprise';
-    $mail->Body    = 'This is a new semester <b>Let\'s get started!</b>';
-    // $mail->AltBody = 'This is the body in plain text for non-HTML mail clients';
+        // Recipients
+        $mail->setFrom($conf['smtp_user'], 'Task App');
+        $mail->addAddress($email, $name);
 
-    $mail->send();
-    echo 'Message has been sent';
-} catch (Exception $e) {
-    echo "Message could not be sent. Mailer Error: {$mail->ErrorInfo}";
+        // Content
+        $mail->isHTML(true);
+        $mail->Subject = 'Welcome to Task App';
+        $mail->Body    = "
+            <p>Hello <b>" . htmlspecialchars($name) . "</b>,</p>
+            <p>You have successfully registered an account with <b>Task App</b>.</p>
+            <p>Please <a href='#'>click here</a> to verify your account.</p>
+            <p>Regards,<br>Task App Team</p>
+        ";
+        $mail->AltBody = "Hello $name,\n\nYou have successfully registered an account with Task App.\nPlease visit the verification link.\n\nRegards,\nTask App Team";
+
+        // Send email
+        $mail->send();
+
+        // Save to database
+        $conn = new mysqli(
+            $conf['db_host'],
+            $conf['db_user'],
+            $conf['db_pass'],
+            $conf['db_name']
+        );
+
+        if ($conn->connect_error) {
+            die("DB connection failed: " . $conn->connect_error);
+        }
+
+        $stmt = $conn->prepare("INSERT INTO users (name, email) VALUES (?, ?)");
+        $stmt->bind_param("ss", $name, $email);
+        $stmt->execute();
+
+        $stmt->close();
+        $conn->close();
+
+        echo "<p style='color:green; font-weight:bold;'>✅ Welcome email sent and user saved successfully!</p>";
+        echo "<p><a href='usersList.php'>View Users</a></p>";
+
+    } catch (Exception $e) {
+        echo "<p style='color:red;'>❌ Message could not be sent. Mailer Error: {$mail->ErrorInfo}</p>";
+    }
+} else {
+    echo "Invalid request.";
 }

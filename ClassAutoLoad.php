@@ -1,7 +1,8 @@
 <?php
 
 //Load Composer's autoloader (created by composer, not included with PHPMailer)
-require 'Plugins/PHPMailer/vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
+
 require 'conf.php';
 
 // autoload classes from specified directories
